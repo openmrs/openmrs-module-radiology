@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Release version (e.g., 1.3.3). If blank, the POM version without -SNAPSHOT.'
+        required: false
+        default: ''
+      development_version:
+        description: 'Next development version (e.g., 1.4.0-SNAPSHOT). If blank, an X.Y.0 release continues as X.(Y+1).0-SNAPSHOT.'
+        required: false
+        default: ''
+      branch:
+        description: 'Branch to release from (e.g., master)'
+        required: false
+        default: 'master'
+
+jobs:
+  release:
+    uses: openmrs/openmrs-contrib-gha-workflows/.github/workflows/release-backend-module.yml@main
+    permissions:
+      contents: write
+    with:
+      release_version: ${{ inputs.release_version }}
+      development_version: ${{ inputs.development_version }}
+      branch: ${{ inputs.branch }}
+    secrets:
+      MAVEN_REPO_USERNAME: ${{ secrets.MAVEN_REPO_USERNAME }}
+      MAVEN_REPO_API_KEY: ${{ secrets.MAVEN_REPO_API_KEY }}
+      APP_ID: ${{ secrets.OMRS_RELEASE_BOT_APP_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.OMRS_RELEASE_BOT_PRIVATE_KEY }}
+      BOT_PAT: ${{ secrets.BOT_PAT }}
